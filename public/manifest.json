@@ -1,0 +1,22 @@
+{
+  "name": "Neon Strike: Cyberpunk FPS",
+  "short_name": "Neon Strike",
+  "description": "High-performance 3D Cyberpunk FPS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#00f2ff",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/neon/192/192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://picsum.photos/seed/neon/512/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

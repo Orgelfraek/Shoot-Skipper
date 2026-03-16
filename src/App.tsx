@@ -105,6 +105,13 @@ export default function App() {
   useEffect(() => {
     if (!containerRef.current) return;
 
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
+      });
+    }
+
     // --- Setup ---
     const scene = gameRef.current.scene;
     const camera = gameRef.current.camera;
@@ -531,13 +538,42 @@ export default function App() {
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
+    e.preventDefault();
+    const { joystick } = gameRef.current;
+    
     for (let i = 0; i < e.touches.length; i++) {
       const touch = e.touches[i];
-      if (touch.clientX < window.innerWidth / 2) {
+      const isLeft = touch.clientX < window.innerWidth / 2;
+      
+      if (isLeft && joystick.active) {
+        // Joystick logic with deadzone and sensitivity
         const centerX = window.innerWidth / 4;
         const centerY = window.innerHeight / 2;
-        gameRef.current.joystick.x = (touch.clientX - centerX) / 50;
-        gameRef.current.joystick.y = (touch.clientY - centerY) / 50;
+        const dx = (touch.clientX - centerX) / 40;
+        const dy = (touch.clientY - centerY) / 40;
+        
+        const mag = Math.sqrt(dx * dx + dy * dy);
+        const limit = 1.5;
+        if (mag > limit) {
+          joystick.x = (dx / mag) * limit;
+          joystick.y = (dy / mag) * limit;
+        } else {
+          joystick.x = dx;
+          joystick.y = dy;
+        }
+      } else if (!isLeft) {
+        // Aim logic with improved sensitivity for iPhone
+        if ((window as any).lastTouchX) {
+          const dx = touch.clientX - (window as any).lastTouchX;
+          const dy = touch.clientY - (window as any).lastTouchY;
+          
+          // Smoother interpolation for aim
+          gameRef.current.player.rotation.y -= dx * 0.004;
+          gameRef.current.player.rotation.x -= dy * 0.004;
+          gameRef.current.player.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, gameRef.current.player.rotation.x));
+        }
+        (window as any).lastTouchX = touch.clientX;
+        (window as any).lastTouchY = touch.clientY;
       }
     }
   };
